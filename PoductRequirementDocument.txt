@@ -1,0 +1,121 @@
+PRODUCT REQUIREMENT DOCUMENT (PRD)
+Sistem Informasi Turnamen Free Fire Offline Samarinda
+
+1. TUJUAN PRODUK
+Membangun sebuah sistem informasi berbasis web monolitik yang memfasilitasi:
+- Penyelenggara (admin) dalam mengelola turnamen Free Fire offline, memverifikasi pendaftaran peserta, dan mengoordinasikan peserta melalui grup WhatsApp.
+- Pemain (player) dalam melihat informasi turnamen, mendaftarkan tim secara online, mengunggah bukti pembayaran, dan memantau status verifikasi.
+
+Sistem ini dikembangkan menggunakan metode prototype dengan stack Laravel + Blade template + MySQL.
+
+2. RUANG LINGKUP (SCOPE)
+Termasuk:
+- Manajemen data turnamen (tambah, lihat, ubah status).
+- Pendaftaran tim peserta lengkap dengan data 4 pemain dan ID Free Fire.
+- Unggah bukti pembayaran.
+- Verifikasi peserta oleh admin (terima/tolak).
+- Penyalinan nomor WhatsApp kapten oleh admin untuk dimasukkan ke grup WhatsApp.
+- Dashboard admin terpisah.
+- Antarmuka responsif dengan Bootstrap/Tailwind.
+
+Tidak termasuk:
+- Fitur notifikasi otomatis (email/SMS/push).
+- Integrasi payment gateway.
+- Manajemen jadwal pertandingan, skor, atau hasil pertandingan.
+- Aplikasi mobile (hanya web responsif).
+- Enkripsi data sensitif tingkat lanjut.
+- Sistem real-time (semua berbasis request-response).
+
+3. PENGGUNA (AKTOR)
+Player: Peserta turnamen. Dapat melihat daftar turnamen aktif, mendaftarkan tim, dan melihat status pendaftaran.
+Admin: Penyelenggara turnamen. Mengelola data turnamen, memverifikasi pendaftaran, dan menyalin nomor WA peserta.
+
+4. KEBUTUHAN FUNGSIONAL (USE CASE)
+
+4.1 Player
+PL-01 Melihat Daftar Turnamen: Menampilkan poster, jadwal, lokasi, aturan, hadiah turnamen yang sedang aktif.
+PL-02 Mendaftar Turnamen: Mengisi formulir: nama tim, 4 pemain (nama + ID Free Fire), nomor WA kapten, dan mengunggah bukti pembayaran. Data disimpan dengan status "Menunggu Verifikasi".
+PL-03 Melihat Status Pendaftaran: Player dapat mengecek status timnya: "Menunggu", "Diverifikasi", atau "Ditolak".
+
+4.2 Admin
+AD-01 Login: Autentikasi admin menggunakan username & password.
+AD-02 Kelola Turnamen: Tambah turnamen baru (upload poster, isi detail), edit, dan ubah status (aktif/selesai).
+AD-03 Lihat Daftar Peserta: Pilih turnamen -> tampil daftar tim yang mendaftar beserta status verifikasi.
+AD-04 Verifikasi Peserta: Periksa data tim dan bukti pembayaran. Ubah status menjadi "Diverifikasi" atau "Ditolak".
+AD-05 Salin Nomor WA: Salin nomor WhatsApp kapten dari data tim yang sudah diverifikasi untuk ditambahkan ke grup WhatsApp turnamen (dilakukan manual).
+
+5. ALUR KERJA UTAMA (WORKFLOW)
+
+5.1 Alur Pendaftaran Player
+1. Player membuka halaman utama, melihat daftar turnamen (poster, detail).
+2. Memilih turnamen yang diinginkan.
+3. Sistem menampilkan form pendaftaran.
+4. Player mengisi: Nama tim, 4 pemain (nama + ID FF), nomor WA kapten, upload bukti pembayaran.
+5. Submit -> data tersimpan dengan status "Menunggu Verifikasi".
+6. Player dapat kembali melihat status tim di halaman status.
+
+5.2 Alur Verifikasi Admin
+1. Admin login ke dashboard.
+2. Mengelola turnamen (jika perlu menambah/mengedit).
+3. Memilih turnamen yang ingin diperiksa pesertanya.
+4. Sistem menampilkan daftar tim peserta.
+5. Admin memeriksa kelengkapan data dan bukti pembayaran:
+   - Jika valid -> ubah status ke "Diverifikasi".
+   - Jika tidak valid -> ubah status ke "Ditolak" (opsional: beri alasan).
+6. Admin menyalin nomor WA kapten dari tim yang sudah diverifikasi.
+7. Admin memasukkan nomor tersebut ke grup WhatsApp turnamen secara manual.
+
+6. ARSITEKTUR TEKNIS
+Backend Framework: Laravel 11/12 (monolitik, MVC)
+Template Engine: Blade
+Database: MySQL
+Frontend Styling: Bootstrap 5 / Tailwind CSS
+Interaksi Dinamis: Alpine.js / Vanilla JS (untuk salin teks, modal, preview)
+Autentikasi: Laravel Breeze / Jetstream (Blade)
+Deployment: Shared hosting / VPS (PHP 8.1+, MySQL 5.7+)
+
+7. DESAIN DATABASE (RINGKAS)
+Tabel: tournaments, teams, team_members, admins
+
+Relasi:
+- tournaments 1 : M teams
+- teams 1 : M team_members
+- admins (tidak berelasi)
+
+Atribut Utama:
+- tournaments: id, nama_turnamen, poster, jadwal, lokasi, aturan, hadiah, status (enum: aktif, selesai), created_at
+- teams: id, id_turnamen, nama_tim, no_wa_kapten, bukti_pembayaran, status_verifikasi (enum: menunggu, diverifikasi, ditolak), created_at
+- team_members: id, id_tim, nama_pemain, id_free_fire, posisi (enum: kapten, anggota)
+- admins: id, nama, username, password (hashed), created_at
+
+8. ANTARMUKA PENGGUNA (WIREFRAME)
+Wireframe minimum yang harus dirancang:
+1. Halaman Utama (Player) – daftar turnamen aktif, poster, tombol daftar.
+2. Form Pendaftaran Tim – input nama tim, 4 pemain, nomor WA kapten, upload bukti.
+3. Dashboard Admin – daftar turnamen, tombol tambah, status turnamen.
+4. Halaman Detail Peserta (Admin) – tabel tim, status verifikasi, aksi verifikasi & salin WA.
+(Wireframe diimplementasikan sebagai Gambar 3.6 – 3.9 di Bab III).
+
+9. KEBUTUHAN NON-FUNGSIONAL
+- Usability: Antarmuka sederhana, alur pendaftaran <= 3 langkah dari halaman utama.
+- Responsiveness: Dapat diakses dengan baik dari laptop dan smartphone (mobile-first).
+- Performance: Halaman dimuat dalam <2 detik pada koneksi standar.
+- Security: Password di-hash (bcrypt), proteksi CSRF, validasi input server-side.
+- Maintainability: Kode terstruktur mengikuti pola MVC Laravel.
+
+10. PENGUJIAN
+- Black Box Testing: Menguji setiap fungsionalitas use case dengan skenario input-expected output.
+- Validasi Data: Memastikan field wajib tidak boleh kosong, format ID FF & WA tervalidasi.
+- User Acceptance Test: Uji coba oleh minimal 5 admin dan 45 player, kuesioner kemudahan penggunaan.
+
+11. BATASAN DAN ASUMSI
+- Sistem digunakan hanya untuk turnamen offline Free Fire di Samarinda.
+- Admin sudah memiliki grup WhatsApp turnamen dan hanya menggunakan sistem untuk verifikasi + menyalin kontak.
+- Koneksi internet tersedia pada saat pendaftaran maupun verifikasi.
+- Tidak ada integrasi dengan aplikasi pihak ketiga kecuali penyalinan teks ke clipboard.
+
+12. PERSETUJUAN
+Dokumen ini telah disesuaikan dengan hasil analisis kebutuhan dan rancangan sistem pada Bab I–III skripsi, serta siap digunakan sebagai acuan pengembangan prototype tahap awal.
+
+Disusun oleh: [Nama Anda]
+Tanggal: [Tanggal]
