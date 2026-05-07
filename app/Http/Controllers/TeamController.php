@@ -87,4 +87,46 @@ class TeamController extends Controller
 
         return view('teams.check', compact('teams'));
     }
+
+    public function edit(Team $team)
+    {
+        $team->load('members', 'tournament');
+        return view('teams.edit', compact('team'));
+    }
+
+    public function update(Request $request, Team $team)
+    {
+        $validated = $request->validate([
+            'nama_tim' => 'required|string|max:255',
+            'no_wa_kapten' => 'required|string|max:20',
+            'bukti_pembayaran' => 'nullable|image|max:2048',
+            'kapten_nama' => 'required|string|max:255',
+            'kapten_id' => 'required|string|max:50',
+            'anggota1_nama' => 'required|string|max:255',
+            'anggota1_id' => 'required|string|max:50',
+            'anggota2_nama' => 'required|string|max:255',
+            'anggota2_id' => 'required|string|max:50',
+            'anggota3_nama' => 'required|string|max:255',
+            'anggota3_id' => 'required|string|max:50',
+        ]);
+
+        $team->update([
+            'nama_tim' => $validated['nama_tim'],
+            'no_wa_kapten' => $validated['no_wa_kapten'],
+            'status_verifikasi' => 'menunggu',
+            'alasan_penolakan' => null,
+        ]);
+
+        if ($request->hasFile('bukti_pembayaran')) {
+            $team->update(['bukti_pembayaran' => $request->file('bukti_pembayaran')->store('bukti_pembayaran', 'public')]);
+        }
+
+        $members = $team->members;
+        $members[0]->update(['nama_pemain' => $validated['kapten_nama'], 'id_free_fire' => $validated['kapten_id']]);
+        $members[1]->update(['nama_pemain' => $validated['anggota1_nama'], 'id_free_fire' => $validated['anggota1_id']]);
+        $members[2]->update(['nama_pemain' => $validated['anggota2_nama'], 'id_free_fire' => $validated['anggota2_id']]);
+        $members[3]->update(['nama_pemain' => $validated['anggota3_nama'], 'id_free_fire' => $validated['anggota3_id']]);
+
+        return redirect()->route('status')->with('success', 'Data tim berhasil diperbarui! Silahkan cek status secara berkala.');
+    }
 }

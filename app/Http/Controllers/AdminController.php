@@ -95,11 +95,11 @@ class AdminController extends Controller
             'alasan_penolakan' => 'required|string',
         ]);
 
-        $teamName = $team->nama_tim;
-        
-        $team->members()->delete();
-        $team->delete();
+        $team->update([
+            'status_verifikasi' => 'ditolak',
+            'alasan_penolakan' => $validated['alasan_penolakan'],
+        ]);
 
-        return back()->with('success', 'Tim "' . $teamName . '" ditolak dan data telah dihapus. Tim perlu mendaftar ulang.');
+        return back()->with('success', 'Tim ditolak! Peserta dapat memperbaiki data dan mengajukan ulang.');
     }
 }

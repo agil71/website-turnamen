@@ -35,7 +35,7 @@
 
                         @if($team->status_verifikasi === 'ditolak' && $team->alasan_penolakan)
                         <div class="alert mb-2 p-2" style="background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; border-radius: 8px; font-size: 0.875rem;">
-                            <i class="bi bi-exclamation-triangle"></i> <strong>Alasan:</strong> {{ $team->alasan_penolakan }}
+                            <i class="bi bi-exclamation-triangle"></i> <strong>Alasan Penolakan:</strong> {{ $team->alasan_penolakan }}
                         </div>
                         @endif
 
@@ -68,6 +68,14 @@
                                 </table>
                             </div>
                         </details>
+
+                        @if($team->status_verifikasi === 'ditolak')
+                        <div class="mt-3">
+                            <a href="{{ route('teams.edit', $team) }}" class="btn btn-warning btn-sm">
+                                <i class="bi bi-pencil"></i> Perbaiki Data & Ajukan Ulang
+                            </a>
+                        </div>
+                        @endif
                     </div>
                     @endforeach
 

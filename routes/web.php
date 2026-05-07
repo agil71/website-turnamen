@@ -14,6 +14,8 @@ Route::post('/daftar/{tournament}', [TeamController::class, 'store'])->name('tea
 
 Route::get('/status', [TeamController::class, 'status'])->name('status');
 Route::post('/status', [TeamController::class, 'checkStatus'])->name('status.check');
+Route::get('/tim/{team}/edit', [TeamController::class, 'edit'])->name('teams.edit');
+Route::put('/tim/{team}', [TeamController::class, 'update'])->name('teams.update');
 
 Route::get('/admin/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/admin/login', [AuthController::class, 'login'])->name('auth.login');
